@@ -150,6 +150,43 @@ int leaves(BST* n){
     return leaves(n->left)+leaves(n->right);
 }
 
+
+ //Lab Task 3
+BST* bstDeletion(BST* node, int key){
+    if(node==nullptr)
+        return nullptr;
+
+    if(key<node->data){
+        node->left=bstDeletion(node->left,key);
+    }
+    else if(key>node->data){
+        node->right=bstDeletion(node->right,key);
+    }
+    else{
+        if(node->left==nullptr && node->right==nullptr){
+            delete node;
+            return nullptr;
+        }
+        if(node->left==nullptr){
+            BST* temp=node->right;
+            delete node;
+            return temp;
+        }
+        if(node->right==nullptr){
+            BST* temp=node->left;
+            delete node;
+            return temp;
+        }
+        BST* successor=node->right;
+        while(successor->left!=nullptr){
+            successor=successor->left;
+        }
+        node->data=successor->data;
+        node->right=bstDeletion(node->right,successor->data);
+    }
+    return node;
+}
+
 void destroy(BST* n){
      if(n){
         destroy(n->left);
@@ -205,8 +242,18 @@ int main(){
     int l = leaves(root);
     std::cout << "-> count=" << l << "\n\n";
 
+  // Lab Task 3: BST Deletion
 
+   std::cout << "\nBefore Deletion: ";
+   Inorder(root);
+
+   root = bstDeletion(root, 70);
+   std::cout << "\nAfter deleting 70: ";
+   Inorder(root);
+
+   std::cout << "\n";
 
     destroy(root); destroy(r2);
     return 0;
 }
+
